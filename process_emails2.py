@@ -64,7 +64,7 @@ URL_INCLUSION_KEYWORDS = [
     "outlookindia", "openai", "googleplay", "sendclean", "charleskeith", "intoday","allidhealth","getmychoices",
     "instagram", "letter", "okhai", "alltimeoffers", "anveshan", "infodaily","smebreakdown","vperfumes","mwgzwaycuddbhald",
     "dispatch","sj-r","slice","menewsdigest","marketingnewsbrief","retailbreakdown","firstcry","dailyinfo",
-    "dappunk", "goodwins", "dictionary", "jisora", "theater", "govratealerts","redirect.usemailora.com","ct.sendgrid.net",
+    "dappunk", "goodwins", "dictionary", "jisora", "theater", "govratealerts","redirect.usemailora.com","sendgrid",
     "arushafoods", "primawellness", "boga", "uniondebtassistance", "cor2ed","otrack","elink.getdailyhomeinfo"
 ]
 # Pre-process keywords for case-insensitive matching
