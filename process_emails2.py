@@ -5,6 +5,7 @@ import datetime
 import requests
 import json
 import time
+import itertools
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 
@@ -69,6 +70,47 @@ URL_INCLUSION_KEYWORDS = [
 ]
 # Pre-process keywords for case-insensitive matching
 URL_INCLUSION_KEYWORDS_LOWER = [k.lower() for k in URL_INCLUSION_KEYWORDS]
+
+# ------------------- Proxy & IP Helper Functions -------------------
+
+def fetch_free_proxies():
+    """Fetches a list of free HTTP proxies from ProxyScrape API."""
+    url = "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&protocol=http&proxy_format=protocolipport&format=text"
+    try:
+        resp = requests.get(url, timeout=10)
+        if resp.status_code == 200:
+            proxies = [line.strip() for line in resp.text.splitlines() if line.strip()]
+            print(f"[Proxy] Fetched {len(proxies)} free proxies.")
+            return proxies
+    except Exception as e:
+        print(f"[Proxy] Failed to fetch free proxies: {e}")
+    return []
+
+
+def get_current_ip(proxies=None):
+    """Checks the public IP address being used (with or without a proxy)."""
+    try:
+        resp = requests.get("https://api.ipify.org?format=json", proxies=proxies, timeout=5)
+        if resp.status_code == 200:
+            return resp.json().get("ip", "Unknown")
+    except Exception:
+        pass
+    return "Could not verify IP"
+
+
+def get_working_proxy(proxy_cycle, max_checks=20):
+    """Finds one alive proxy to lock onto a single Gmail account."""
+    if not proxy_cycle:
+        return None, get_current_ip(None)
+
+    for _ in range(max_checks):
+        proxy_url = next(proxy_cycle)
+        proxies = {"http": proxy_url, "https": proxy_url}
+        ip_used = get_current_ip(proxies)
+        if ip_used != "Could not verify IP":
+            return proxies, ip_used
+
+    return None, "Could not find working proxy"
 
 # ------------------- Helper Functions -------------------
 
@@ -236,7 +278,7 @@ def move_spam_to_inbox(mail, dest_mailbox, date_filter):
 
 # ------------------- Core Automation Logic -------------------
 
-def automate_email_tasks(account_config, general_config):
+def automate_email_tasks(account_config, general_config, proxy_cycle=None):
     """Connects to one email account, MOVES SPAM, then filters and processes."""
 
     email_address = account_config['email_address']
@@ -245,7 +287,7 @@ def automate_email_tasks(account_config, general_config):
     mailbox = account_config['mailbox'] # Usually "INBOX"
     days = general_config['days_to_check']
 
-    print(f"\n--- Processing Account: {account_config.get('account_name', email_address)} ---")
+    print(f"\n--- Processing Account: {account_config.get('account_name', email_address)} ({email_address}) ---")
 
     try:
         date_filter = (datetime.date.today() - datetime.timedelta(days=days)).strftime("%d-%b-%Y")
@@ -295,9 +337,17 @@ def automate_email_tasks(account_config, general_config):
                 f"for {len(mails_to_act_on)} emails."
             )
 
+            # Pick ONE working proxy for this entire Gmail account
+            account_proxies, account_ip = get_working_proxy(proxy_cycle)
+            if account_proxies:
+                print(f"[{email_address}] Locked IP for this account: {account_ip}")
+            else:
+                print(f"[{email_address}] No working proxy found. Falling back to direct IP.")
+                account_ip = get_current_ip(None)
+
             for uid, full_msg, urls_to_open in mails_to_act_on:
                 print(
-                    f"  -> Email from {full_msg.get('From', 'Unknown')}, "
+                    f"\n  -> Email from {full_msg.get('From', 'Unknown')}, "
                     f"Subject: {full_msg.get('Subject', 'No Subject')}"
                 )
 
@@ -305,7 +355,7 @@ def automate_email_tasks(account_config, general_config):
                     continue
 
                 url = urls_to_open[0]
-                print(f"     -> Visiting: {url}")
+                print(f"     -> IP Address: {account_ip} | Visiting: {url}")
 
                 try:
                     headers = {
@@ -319,6 +369,7 @@ def automate_email_tasks(account_config, general_config):
                     response = requests.get(
                         url,
                         headers=headers,
+                        proxies=account_proxies,
                         timeout=10,
                         allow_redirects=False
                     )
@@ -354,7 +405,7 @@ def automate_email_tasks(account_config, general_config):
                         )
 
                 except Exception as e:
-                    print(f"        [Failed to visit URL: {e}]")
+                    print(f"        [Failed to visit URL via {account_ip}: {e}]")
 
                 time.sleep(1)
 
@@ -379,8 +430,16 @@ if __name__ == "__main__":
             config = json.load(f)
 
         general_settings = config['general_settings']
+
+        # Load proxies from config4.json if provided, otherwise fetch free ones ONCE
+        proxy_list = general_settings.get('proxies', [])
+        if not proxy_list:
+            proxy_list = fetch_free_proxies()
+
+        proxy_cycle = itertools.cycle(proxy_list) if proxy_list else None
+
         for account in config['accounts']:
-            automate_email_tasks(account, general_settings)
+            automate_email_tasks(account, general_settings, proxy_cycle)
 
     except FileNotFoundError:
         print("ERROR: config4.json not found. Please create the file with your account details.")
