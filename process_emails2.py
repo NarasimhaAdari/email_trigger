@@ -4,6 +4,7 @@ import re
 import datetime
 import requests
 import json
+import sys
 import time
 import itertools
 from bs4 import BeautifulSoup
@@ -426,12 +427,14 @@ def automate_email_tasks(account_config, general_config, proxy_cycle=None):
 
 if __name__ == "__main__":
     try:
-        with open('config4.json', 'r') as f:
+        config_file = sys.argv[1] if len(sys.argv) > 1 else 'config4.json'
+        print(f'Using config file: {config_file}')
+        with open(config_file, 'r') as f:
             config = json.load(f)
 
         general_settings = config['general_settings']
 
-        # Load proxies from config4.json if provided, otherwise fetch free ones ONCE
+        # Load proxies from config file if provided, otherwise fetch free ones ONCE
         proxy_list = general_settings.get('proxies', [])
         if not proxy_list:
             proxy_list = fetch_free_proxies()
