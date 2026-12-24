@@ -15,8 +15,15 @@ permissions:
 
 jobs:
   Email_Trigger:
-    name: Email_Trigger
+    name: Email_Trigger (${{ matrix.config }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - config_part1.json
+          - config_part2.json
+          - config_part3.json
 
     steps:
       - name: Code Checkout
@@ -32,18 +39,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install requests beautifulsoup4
 
-      - name: Python Check
-        run: |
-          which python
-          python --version
-          python3 --version
-
       - name: Check Required Files
         run: |
           ls -la
           test -f process_emails2.py
-          test -f config4.json
+          test -f ${{ matrix.config }}
 
       - name: Trigger Emails
         run: |
-          python process_emails2.py
+          python process_emails2.py ${{ matrix.config }}
