@@ -4,8 +4,6 @@ on:
   schedule:
     - cron: '07 00 * * *'
       timezone: "Asia/Kolkata"
-    - cron: '07 08 * * *'
-      timezone: "Asia/Kolkata"
     - cron: '07 16 * * *'
       timezone: "Asia/Kolkata"
   workflow_dispatch:
