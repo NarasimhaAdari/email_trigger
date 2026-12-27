@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '07 00 * * *'
       timezone: "Asia/Kolkata"
+    - cron: '07 08 * * *'
+      timezone: "Asia/Kolkata"
     - cron: '07 16 * * *'
       timezone: "Asia/Kolkata"
   workflow_dispatch:
@@ -22,6 +24,7 @@ jobs:
           - config_part1.json
           - config_part2.json
           - config_part3.json
+          - config_part4.json
 
     steps:
       - name: Code Checkout
