@@ -49,25 +49,26 @@ COMMON_SPAM_FOLDERS = [
 
 # --- URL Inclusion Keywords ---
 URL_INCLUSION_KEYWORDS = [
-    "service-federalfiling", "wisechoiceloans", "bestloansquick", "federalfilinginfo","izbuys","insurvo","maison7",
-    "moengage", "bogs", "powerrefinance", "labelaarna", "dharishahayurveda","infoloanoptions","lizbuys","anveshan",
-    "thefinanciallyfreeteacher", "sundariihandmade", "veterandebthelp","usemailora.com","govloanoptions","redbus",
-    "financiallyfreenurse", "thedebtfreefirstresponder", "debtfreefirstresponder","spoonacular","govratealerts",
-    "thedebtfreeteacher", "veterandebtassistance", "bigbustours", "infoquickenloans","mailora","mail","govloanoptions",   
-    "sendibm3", "getagovtloan", "expresshomes", "purpawse", "swtantra","usemailora","use","quick","insurvo","famyo",
-    "businesstodayplus", "felloauth", "zola", "iffcourbangardens", "principalnews","mailora","9ugks.r.sp1-brevo",
-    "federalfiling", "federal-filing", "thefederalfiling", "accountancybreakdowninfo","useme","govratealerts",
-    "barrettfinancial", "marketingnewsdesk", "charleskeith", "usnews","executivebreakdownnews","bonfino","edition",
-    "industryslice", "usemailora", "pymnts", "communications.pymnts", "economy","govloanoptions","firstcry","quicklly",
-    "labor-economy", "spending", "martech", "usnews", "latimes", "marketscreener","inshot","outlookbusiness",
-    "summit", "russell", "ferrari", "letstalk", "bummer", "indianexpress","imbaglobal","updates.quicklly","famyo",
-    "financesolutions", "linkedin", "sendibm", "tokyopens", "yplayz", "ryze","meet5","loandepot","rytbank","mail",
-    "houseofekam", "nature4nature", "legalpracticepulse", "indiatimes","charleskeith","offers","servicelive","trackk",
-    "outlookindia", "openai", "googleplay", "sendclean", "charleskeith", "intoday","allidhealth","getmychoices",
-    "instagram", "letter", "okhai", "alltimeoffers", "anveshan", "infodaily","smebreakdown","vperfumes","mwgzwaycuddbhald",
-    "dispatch","sj-r","slice","menewsdigest","marketingnewsbrief","retailbreakdown","firstcry","dailyinfo","samhelpcenter",
-    "dappunk", "goodwins", "dictionary", "jisora", "theater", "govratealerts","redirect.usemailora.com","sendgrid",
-    "arushafoods", "primawellness", "boga", "uniondebtassistance", "cor2ed","otrack","elink.getdailyhomeinfo"
+    "service-federalfiling", "wisechoiceloans", "bestloansquick", "federalfilinginfo", "izbuys", "insurvo", "maison7",
+    "moengage", "bogs", "powerrefinance", "labelaarna", "dharishahayurveda", "infoloanoptions", "lizbuys", "anveshan",
+    "thefinanciallyfreeteacher", "sundariihandmade", "veterandebthelp", "usemailora.com", "govloanoptions", "redbus",
+    "financiallyfreenurse", "thedebtfreefirstresponder", "debtfreefirstresponder", "spoonacular", "govratealerts",
+    "thedebtfreeteacher", "veterandebtassistance", "bigbustours", "infoquickenloans", "mailora", "mail",
+    "sendibm3", "getagovtloan", "expresshomes", "purpawse", "swtantra", "usemailora", "use", "quick", "famyo",
+    "businesstodayplus", "felloauth", "zola", "iffcourbangardens", "principalnews", "9ugks.r.sp1-brevo",
+    "federalfiling", "federal-filing", "thefederalfiling", "accountancybreakdowninfo", "useme",
+    "barrettfinancial", "marketingnewsdesk", "charleskeith", "usnews", "executivebreakdownnews", "bonfino", "edition",
+    "industryslice", "pymnts", "communications.pymnts", "economy", "firstcry", "quicklly",
+    "labor-economy", "spending", "martech", "latimes", "marketscreener", "inshot", "outlookbusiness",
+    "summit", "russell", "ferrari", "letstalk", "bummer", "indianexpress", "imbaglobal", "updates.quicklly",
+    "financesolutions", "linkedin", "sendibm", "tokyopens", "yplayz", "ryze", "meet5", "loandepot", "rytbank",
+    "houseofekam", "nature4nature", "legalpracticepulse", "indiatimes", "offers", "servicelive", "trackk",
+    "outlookindia", "openai", "googleplay", "sendclean", "intoday", "allidhealth", "getmychoices",
+    "instagram", "letter", "okhai", "alltimeoffers", "infodaily", "smebreakdown", "vperfumes", "mwgzwaycuddbhald",
+    "dispatch", "sj-r", "slice", "menewsdigest", "marketingnewsbrief", "retailbreakdown", "dailyinfo", "samhelpcenter",
+    "dappunk", "goodwins", "dictionary", "jisora", "theater", "redirect.usemailora.com", "sendgrid",
+    "arushafoods", "primawellness", "boga", "uniondebtassistance", "cor2ed", "otrack", "elink.getdailyhomeinfo",
+    "federalcontractcenter", "federalfilingsupport", "fedcontractingcenters", "u116455743"
 ]
 # Pre-process keywords for case-insensitive matching
 URL_INCLUSION_KEYWORDS_LOWER = [k.lower() for k in URL_INCLUSION_KEYWORDS]
@@ -99,7 +100,7 @@ def get_current_ip(proxies=None):
     return "Could not verify IP"
 
 
-def get_working_proxy(proxy_cycle, max_checks=20):
+def get_working_proxy(proxy_cycle, max_checks=40):
     """Finds one alive proxy to lock onto a single Gmail account."""
     if not proxy_cycle:
         return None, get_current_ip(None)
@@ -116,7 +117,7 @@ def get_working_proxy(proxy_cycle, max_checks=20):
 # ------------------- Helper Functions -------------------
 
 def _looks_like_unsub(a, href_lower):
-    """Multiple independent unsubscribe checks."""
+    """Multiple independent unsubscribe checks (checks only the link itself)."""
     text = a.get_text(" ", strip=True).lower()
     if any(kw in text for kw in UNSUB_TEXT):
         return True
@@ -133,12 +134,6 @@ def _looks_like_unsub(a, href_lower):
 
     if any(kw in href_lower for kw in UNSUB_URL_KEYWORDS):
         return True
-
-    parent = a.parent
-    if parent is not None:
-        context = parent.get_text(" ", strip=True).lower()
-        if any(kw in context for kw in UNSUB_TEXT):
-            return True
 
     return False
 
@@ -165,11 +160,12 @@ def _looks_like_resource(url):
 
 def extract_and_filter_urls(message_body):
     """
-    Finds the first genuine non-unsubscribe webpage link.
-    Blocks unsubscribe/opt-out links, skips technical resources,
-    and returns exactly one genuine HTTP/HTTPS webpage link.
+    Finds the best genuine non-unsubscribe webpage link.
+    Prioritizes URL_INCLUSION_KEYWORDS first, then falls back to the
+    first safe non-unsubscribe HTTP/HTTPS link.
     """
     soup = BeautifulSoup(message_body, "html.parser")
+    safe_links = []
 
     # Check every HTML link in document order.
     for a in soup.find_all("a", href=True):
@@ -191,8 +187,16 @@ def extract_and_filter_urls(message_body):
             print(f"     SKIPPED resource link: {url}")
             continue
 
-        print(f"     ✓ Selected first safe link: {url}")
-        return [url], True
+        # Immediately return if it matches a priority keyword
+        if any(kw in href_lower for kw in URL_INCLUSION_KEYWORDS_LOWER):
+            print(f"     ✓ Selected keyword-matched safe link: {url}")
+            return [url], True
+
+        safe_links.append(url)
+
+    if safe_links:
+        print(f"     ✓ Selected first safe link: {safe_links[0]}")
+        return [safe_links[0]], True
 
     # Plain-text fallback.
     plain_text = soup.get_text(" ", strip=True)
@@ -202,6 +206,7 @@ def extract_and_filter_urls(message_body):
         re.IGNORECASE
     )
 
+    safe_text_links = []
     for url in text_urls:
         url = url.rstrip(".,;:!?)]}\"'")
 
@@ -218,27 +223,38 @@ def extract_and_filter_urls(message_body):
             print(f"     SKIPPED resource URL: {url}")
             continue
 
-        print(f"     ✓ Selected first safe text URL: {url}")
-        return [url], True
+        if any(kw in href_lower for kw in URL_INCLUSION_KEYWORDS_LOWER):
+            print(f"     ✓ Selected keyword-matched text URL: {url}")
+            return [url], True
+
+        safe_text_links.append(url)
+
+    if safe_text_links:
+        print(f"     ✓ Selected first safe text URL: {safe_text_links[0]}")
+        return [safe_text_links[0]], True
 
     return [], False
 
+
 def get_email_body(full_msg):
-    """Parses a full email message object to get the text or HTML body."""
-    body = ""
+    """Safely extracts the HTML (preferred) or plain-text body with proper encoding."""
+    html_body = ""
+    text_body = ""
     for part in full_msg.walk():
         ctype = part.get_content_type()
-        if ctype == 'text/html':
-            try:
-                return part.get_payload(decode=True).decode()
-            except:
-                continue
-        elif ctype == 'text/plain' and not body:
-            try:
-                body = part.get_payload(decode=True).decode()
-            except:
-                pass
-    return body
+        payload = part.get_payload(decode=True)
+        if not payload:
+            continue
+        charset = part.get_content_charset() or "utf-8"
+        decoded = payload.decode(charset, errors="replace")
+
+        if ctype == "text/html" and not html_body:
+            html_body = decoded
+        elif ctype == "text/plain" and not text_body:
+            text_body = decoded
+
+    return html_body or text_body
+
 
 def move_spam_to_inbox(mail, dest_mailbox, date_filter):
     """
@@ -246,18 +262,18 @@ def move_spam_to_inbox(mail, dest_mailbox, date_filter):
     to the destination mailbox (usually INBOX).
     """
     print("  -> Checking Spam/Junk folders to move emails...")
-    
+
     for folder in COMMON_SPAM_FOLDERS:
         try:
             # Try to select the spam folder
             status, _ = mail.select(folder)
             if status != 'OK':
-                continue # Folder doesn't exist on this server, try next
+                continue  # Folder doesn't exist on this server, try next
 
             # Search for unseen emails in this spam folder
             search_criteria = f'(UNSEEN SINCE "{date_filter}")'
             status, data = mail.search(None, search_criteria)
-            
+
             if status == 'OK' and data[0]:
                 email_ids = data[0].split()
                 count = len(email_ids)
@@ -269,11 +285,11 @@ def move_spam_to_inbox(mail, dest_mailbox, date_filter):
                     if res[0] == 'OK':
                         # 2. Mark as Deleted in Spam (only if copy succeeded)
                         mail.store(uid, '+FLAGS', '\\Deleted')
-                
+
                 # 3. Permanently remove deleted emails from Spam
                 mail.expunge()
-            
-        except Exception as e:
+
+        except Exception:
             # Just continue to the next folder if something fails
             continue
 
@@ -285,7 +301,7 @@ def automate_email_tasks(account_config, general_config, proxy_cycle=None):
     email_address = account_config['email_address']
     app_password = account_config['app_password']
     imap_server = account_config['imap_server']
-    mailbox = account_config['mailbox'] # Usually "INBOX"
+    mailbox = account_config['mailbox']  # Usually "INBOX"
     days = general_config['days_to_check']
 
     print(f"\n--- Processing Account: {account_config.get('account_name', email_address)} ({email_address}) ---")
@@ -320,16 +336,15 @@ def automate_email_tasks(account_config, general_config, proxy_cycle=None):
             full_msg = email.message_from_bytes(msg_data_full[0][1])
 
             email_body = get_email_body(full_msg)
-            
+
             urls_to_open, found_any_match = extract_and_filter_urls(email_body)
-            
+
             if found_any_match:
                 mail.store(uid, '+FLAGS', '\\Seen')
                 mails_to_act_on.append((uid, full_msg, urls_to_open))
             else:
                 mail.store(uid, '-FLAGS', '\\Seen')
-                print(f"  -> Email from {full_msg.get('From', 'Unknown')}. Marking as UNREAD (No keyword match).")
-
+                print(f"  -> Email from {full_msg.get('From', 'Unknown')}. Marking as UNREAD (No safe link found).")
 
         # Visit exactly ONE genuine non-unsubscribe URL per email.
         if mails_to_act_on:
@@ -358,60 +373,69 @@ def automate_email_tasks(account_config, general_config, proxy_cycle=None):
                 url = urls_to_open[0]
                 print(f"     -> IP Address: {account_ip} | Visiting: {url}")
 
-                try:
-                    headers = {
-                        "User-Agent": (
-                            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                            "AppleWebKit/537.36 (KHTML, like Gecko) "
-                            "Chrome/120.0.0.0 Safari/537.36"
-                        )
-                    }
-
-                    response = requests.get(
-                        url,
-                        headers=headers,
-                        proxies=account_proxies,
-                        timeout=10,
-                        allow_redirects=False
+                headers = {
+                    "User-Agent": (
+                        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                        "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        "Chrome/120.0.0.0 Safari/537.36"
                     )
+                }
 
-                    if response.status_code in (301, 302, 303, 307, 308):
-                        redirect_url = response.headers.get("Location")
-
-                        if redirect_url:
-                            redirect_lower = redirect_url.lower()
-
-                            if any(
-                                keyword in redirect_lower
-                                for keyword in UNSUB_URL_KEYWORDS
-                            ):
-                                print(
-                                    "        BLOCKED redirect: "
-                                    "unsubscribe/opt-out destination"
-                                )
-                            else:
-                                print(
-                                    f"        [Redirect detected: "
-                                    f"{redirect_url}]"
-                                )
-                        else:
-                            print("        [Redirect without Location header]")
-
-                    elif response.status_code == 200:
-                        print("        [Success]")
-                    else:
-                        print(
-                            f"        [Warning: Status "
-                            f"{response.status_code}]"
+                response = None
+                for attempt in range(2):
+                    try:
+                        response = requests.get(
+                            url,
+                            headers=headers,
+                            proxies=account_proxies,
+                            timeout=15,
+                            allow_redirects=False
                         )
+                        break
+                    except requests.exceptions.RequestException as e:
+                        if attempt == 0:
+                            time.sleep(2)
+                            continue
+                        print(f"        [Failed to visit URL via {account_ip}: {e}]")
 
-                except Exception as e:
-                    print(f"        [Failed to visit URL via {account_ip}: {e}]")
+                if response is None:
+                    time.sleep(1)
+                    continue
+
+                if response.status_code in (301, 302, 303, 307, 308):
+                    redirect_url = response.headers.get("Location")
+
+                    if redirect_url:
+                        redirect_lower = redirect_url.lower()
+
+                        if any(
+                            keyword in redirect_lower
+                            for keyword in UNSUB_URL_KEYWORDS
+                        ):
+                            print(
+                                "        BLOCKED redirect: "
+                                "unsubscribe/opt-out destination"
+                            )
+                        else:
+                            print(
+                                f"        [Redirect detected: "
+                                f"{redirect_url}]"
+                            )
+                    else:
+                        print("        [Redirect without Location header]")
+
+                elif response.status_code == 200:
+                    print("        [Success]")
+                else:
+                    print(
+                        f"        [Warning: Status "
+                        f"{response.status_code}]"
+                    )
 
                 time.sleep(1)
 
         else:
-            print(f"[{email_address}] No URLs matched the inclusion keywords.")
+            print(f"[{email_address}] No safe URLs found to open.")
 
         mail.logout()
         print(f"\n[{email_address}] Task completed successfully.")
@@ -422,12 +446,13 @@ def automate_email_tasks(account_config, general_config, proxy_cycle=None):
         if 'mail' in locals() and mail and mail.state != 'LOGOUT':
             try:
                 mail.logout()
-            except:
+            except Exception:
                 pass
 
+
 if __name__ == "__main__":
+    config_file = sys.argv[1] if len(sys.argv) > 1 else 'config4.json'
     try:
-        config_file = sys.argv[1] if len(sys.argv) > 1 else 'config4.json'
         print(f'Using config file: {config_file}')
         with open(config_file, 'r') as f:
             config = json.load(f)
@@ -445,10 +470,10 @@ if __name__ == "__main__":
             automate_email_tasks(account, general_settings, proxy_cycle)
 
     except FileNotFoundError:
-        print("ERROR: config4.json not found. Please create the file with your account details.")
+        print(f"ERROR: {config_file} not found. Please create the file with your account details.")
     except KeyError as e:
-        print(f"ERROR: Missing required key in config4.json: {e}. Check that all required settings are present.")
+        print(f"ERROR: Missing required key in {config_file}: {e}. Check that all required settings are present.")
     except json.JSONDecodeError as e:
-        print(f"ERROR: Invalid JSON syntax in config4.json: {e}. Use an online JSON validator to check your file.")
+        print(f"ERROR: Invalid JSON syntax in {config_file}: {e}. Use an online JSON validator to check your file.")
     except Exception as e:
         print(f"A general script error occurred: {e}")
