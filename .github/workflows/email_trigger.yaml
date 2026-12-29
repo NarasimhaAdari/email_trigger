@@ -2,6 +2,7 @@ name: email trigger
 
 on:
   schedule:
+    # Runs 4 times daily every 6 hours (IST)
     - cron: '07 00 * * *'
       timezone: "Asia/Kolkata"
     - cron: '07 06 * * *'
@@ -10,15 +11,34 @@ on:
       timezone: "Asia/Kolkata"
     - cron: '07 18 * * *'
       timezone: "Asia/Kolkata"
+
   workflow_dispatch:
+    inputs:
+      config_filter:
+        description: 'Run a specific config file (leave empty to run all 4)'
+        required: false
+        type: choice
+        options:
+          - ''
+          - 'config_part1.json'
+          - 'config_part2.json'
+          - 'config_part3.json'
+          - 'config_part4.json'
+        default: ''
 
 permissions:
   contents: read
+
+concurrency:
+  group: email-trigger-workflow
+  cancel-in-progress: false
 
 jobs:
   Email_Trigger:
     name: Email_Trigger (${{ matrix.config }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
     strategy:
       fail-fast: false
       matrix:
@@ -29,25 +49,64 @@ jobs:
           - config_part4.json
 
     steps:
+      - name: Check Manual Filter
+        id: filter
+        run: |
+          SELECTED="${{ github.event.inputs.config_filter }}"
+          if [ -n "$SELECTED" ] && [ "$SELECTED" != "${{ matrix.config }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping ${{ matrix.config }} (manual filter set to $SELECTED)"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Code Checkout
+        if: steps.filter.outputs.skip == 'false'
         uses: actions/checkout@v5
 
       - name: Install Python
+        if: steps.filter.outputs.skip == 'false'
         uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+          cache: 'pip'
 
       - name: Install Dependencies
+        if: steps.filter.outputs.skip == 'false'
         run: |
           python -m pip install --upgrade pip
           python -m pip install requests beautifulsoup4
 
-      - name: Check Required Files
+      - name: Validate Required Files & JSON
+        if: steps.filter.outputs.skip == 'false'
         run: |
-          ls -la
           test -f process_emails2.py
-          test -f ${{ matrix.config }}
+          test -f "${{ matrix.config }}"
+          python -m json.tool "${{ matrix.config }}" > /dev/null
+          echo "Valid JSON confirmed for ${{ matrix.config }}."
 
       - name: Trigger Emails
+        if: steps.filter.outputs.skip == 'false'
+        env:
+          PYTHONUNBUFFERED: "1"
         run: |
-          python process_emails2.py ${{ matrix.config }}
+          echo "Starting ${{ matrix.config }} at $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          python process_emails2.py "${{ matrix.config }}" | tee run_output.log
+          echo "Finished ${{ matrix.config }} at $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+
+      - name: Write Run Summary
+        if: always() && steps.filter.outputs.skip == 'false'
+        run: |
+          {
+            echo "### Summary for \`${{ matrix.config }}\`"
+            if [ -f run_output.log ]; then
+              SUCCESS_COUNT=$(grep -c "\[Success" run_output.log || true)
+              UNREAD_COUNT=$(grep -c "Kept UNREAD" run_output.log || true)
+              BLOCKED_COUNT=$(grep -c "BLOCKED" run_output.log || true)
+              echo "- **Successful link opens:** $SUCCESS_COUNT"
+              echo "- **Kept UNREAD for retry:** $UNREAD_COUNT"
+              echo "- **Blocked unsubscribe/opt-out links:** $BLOCKED_COUNT"
+            else
+              echo "- No log file generated."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
