@@ -1,17 +1,6 @@
 name: email trigger
 
 on:
-  schedule:
-    # Runs 4 times daily every 6 hours (IST)
-    - cron: '07 00 * * *'
-      timezone: "Asia/Kolkata"
-    - cron: '07 06 * * *'
-      timezone: "Asia/Kolkata"
-    - cron: '07 12 * * *'
-      timezone: "Asia/Kolkata"
-    - cron: '07 18 * * *'
-      timezone: "Asia/Kolkata"
-
   workflow_dispatch:
     inputs:
       config_filter:
