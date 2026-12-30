@@ -1,9 +1,6 @@
 name: email trigger
 
 on:
-  schedule:
-    - cron: '07 00 * * *'
-      timezone: "Asia/Kolkata"
   workflow_dispatch:
 
 permissions:
